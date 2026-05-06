@@ -70,9 +70,8 @@ export function ChatInterface() {
         ],
       }));
 
-      streamResponse(
-        text,
-        hasImage,
+      streamChatResponse(
+        text || "What's wrong with this plant?",
         (token) => {
           setThreads((prev) =>
             prev.map((t) =>
