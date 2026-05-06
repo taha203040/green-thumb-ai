@@ -8,8 +8,8 @@ import {
   ChatThread,
   Citation,
   initialThreads,
-  streamResponse,
 } from "@/lib/mockData";
+import { streamChatResponse } from "@/lib/api";
 import { MessageBubble } from "@/components/MessageBubble";
 import { ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { CitationsPanel } from "@/components/Citations";
