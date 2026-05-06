@@ -72,7 +72,7 @@ export function ChatInterface() {
 
       streamChatResponse(
         text || "What's wrong with this plant?",
-        (token) => {
+        (token: string) => {
           setThreads((prev) =>
             prev.map((t) =>
               t.id !== activeId
@@ -86,7 +86,7 @@ export function ChatInterface() {
             ),
           );
         },
-        (citations) => {
+        (citations: Citation[]) => {
           setStreamingId(null);
           setThreads((prev) =>
             prev.map((t) =>
