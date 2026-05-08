@@ -60,8 +60,11 @@ export function ChatInterface() {
     setThoughts([]);
     setThinking(true);
 
-    setTimeout(() => {
-      const assistantId = crypto.randomUUID();
+    const assistantId = crypto.randomUUID();
+    let assistantCreated = false;
+    const ensureAssistant = () => {
+      if (assistantCreated) return;
+      assistantCreated = true;
       setStreamingId(assistantId);
       setThinking(false);
       updateActive((t) => ({
@@ -71,42 +74,47 @@ export function ChatInterface() {
           { id: assistantId, role: "assistant", content: "", timestamp: Date.now() },
         ],
       }));
+    };
 
-      streamChatResponse(
-        text || "What's wrong with this plant?",
-        (token: string) => {
-          setThreads((prev) =>
-            prev.map((t) =>
-              t.id !== activeId
-                ? t
-                : {
-                    ...t,
-                    messages: t.messages.map((m) =>
-                      m.id === assistantId ? { ...m, content: m.content + token } : m,
-                    ),
-                  },
-            ),
-          );
-        },
-        (citations: Citation[]) => {
-          setStreamingId(null);
-          setThreads((prev) =>
-            prev.map((t) =>
-              t.id !== activeId
-                ? t
-                : {
-                    ...t,
-                    preview: t.messages[t.messages.length - 1]?.content.slice(0, 60) ?? "",
-                    messages: t.messages.map((m) =>
-                      m.id === assistantId ? { ...m, citations } : m,
-                    ),
-                  },
-            ),
-          );
-        },
-      );
-    }, 700);
-  };
+    streamChatResponse(
+      text || "What's wrong with this plant?",
+      (token: string) => {
+        ensureAssistant();
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id !== activeId
+              ? t
+              : {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === assistantId ? { ...m, content: m.content + token } : m,
+                  ),
+                },
+          ),
+        );
+      },
+      (citations: Citation[]) => {
+        ensureAssistant();
+        setStreamingId(null);
+        setThoughts([]);
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id !== activeId
+              ? t
+              : {
+                  ...t,
+                  preview: t.messages[t.messages.length - 1]?.content.slice(0, 60) ?? "",
+                  messages: t.messages.map((m) =>
+                    m.id === assistantId ? { ...m, citations } : m,
+                  ),
+                },
+          ),
+        );
+      },
+      (thought: string) => {
+        setThoughts((prev) => [...prev, thought]);
+      },
+    );
 
   const newChat = () => {
     const id = crypto.randomUUID();
