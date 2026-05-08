@@ -20,6 +20,7 @@ export function ChatInterface() {
   const [input, setInput] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [thoughts, setThoughts] = useState<string[]>([]);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
