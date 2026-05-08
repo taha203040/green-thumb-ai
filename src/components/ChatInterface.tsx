@@ -57,6 +57,7 @@ export function ChatInterface() {
     }));
     setInput("");
     setPendingImage(null);
+    setThoughts([]);
     setThinking(true);
 
     setTimeout(() => {
