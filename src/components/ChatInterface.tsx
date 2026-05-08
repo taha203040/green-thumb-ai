@@ -20,6 +20,7 @@ export function ChatInterface() {
   const [input, setInput] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [thoughts, setThoughts] = useState<string[]>([]);
   const [streamingId, setStreamingId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -56,10 +57,14 @@ export function ChatInterface() {
     }));
     setInput("");
     setPendingImage(null);
+    setThoughts([]);
     setThinking(true);
 
-    setTimeout(() => {
-      const assistantId = crypto.randomUUID();
+    const assistantId = crypto.randomUUID();
+    let assistantCreated = false;
+    const ensureAssistant = () => {
+      if (assistantCreated) return;
+      assistantCreated = true;
       setStreamingId(assistantId);
       setThinking(false);
       updateActive((t) => ({
@@ -69,41 +74,47 @@ export function ChatInterface() {
           { id: assistantId, role: "assistant", content: "", timestamp: Date.now() },
         ],
       }));
+    };
 
-      streamChatResponse(
-        text || "What's wrong with this plant?",
-        (token: string) => {
-          setThreads((prev) =>
-            prev.map((t) =>
-              t.id !== activeId
-                ? t
-                : {
-                    ...t,
-                    messages: t.messages.map((m) =>
-                      m.id === assistantId ? { ...m, content: m.content + token } : m,
-                    ),
-                  },
-            ),
-          );
-        },
-        (citations: Citation[]) => {
-          setStreamingId(null);
-          setThreads((prev) =>
-            prev.map((t) =>
-              t.id !== activeId
-                ? t
-                : {
-                    ...t,
-                    preview: t.messages[t.messages.length - 1]?.content.slice(0, 60) ?? "",
-                    messages: t.messages.map((m) =>
-                      m.id === assistantId ? { ...m, citations } : m,
-                    ),
-                  },
-            ),
-          );
-        },
-      );
-    }, 700);
+    streamChatResponse(
+      text || "What's wrong with this plant?",
+      (token: string) => {
+        ensureAssistant();
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id !== activeId
+              ? t
+              : {
+                  ...t,
+                  messages: t.messages.map((m) =>
+                    m.id === assistantId ? { ...m, content: m.content + token } : m,
+                  ),
+                },
+          ),
+        );
+      },
+      (citations: Citation[]) => {
+        ensureAssistant();
+        setStreamingId(null);
+        setThoughts([]);
+        setThreads((prev) =>
+          prev.map((t) =>
+            t.id !== activeId
+              ? t
+              : {
+                  ...t,
+                  preview: t.messages[t.messages.length - 1]?.content.slice(0, 60) ?? "",
+                  messages: t.messages.map((m) =>
+                    m.id === assistantId ? { ...m, citations } : m,
+                  ),
+                },
+          ),
+        );
+      },
+      (thought: string) => {
+        setThoughts((prev) => [...prev, thought]);
+      },
+    );
   };
 
   const newChat = () => {
@@ -191,7 +202,7 @@ export function ChatInterface() {
               <MessageBubble key={m.id} message={m} streaming={m.id === streamingId} />
             ))}
 
-            <AnimatePresence>{thinking && <ThinkingIndicator />}</AnimatePresence>
+            <AnimatePresence>{thinking && <ThinkingIndicator thoughts={thoughts} />}</AnimatePresence>
           </div>
         </div>
 

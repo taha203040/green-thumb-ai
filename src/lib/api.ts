@@ -4,10 +4,19 @@ const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, "") ||
   "http://localhost:8000";
 
+export type StreamCallbacks = {
+  onToken: (token: string) => void;
+  onThought?: (thought: string) => void;
+  onDone: (citations: Citation[]) => void;
+  onError?: (err: Error) => void;
+  signal?: AbortSignal;
+};
+
 export async function streamChatResponse(
   question: string,
   onToken: (token: string) => void,
   onDone: (citations: Citation[]) => void,
+  onThought?: (thought: string) => void,
   onError?: (err: Error) => void,
   signal?: AbortSignal,
 ) {
@@ -33,7 +42,6 @@ export async function streamChatResponse(
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
 
-      // SSE messages are separated by blank lines
       const parts = buffer.split(/\r?\n\r?\n/);
       buffer = parts.pop() ?? "";
 
@@ -45,17 +53,34 @@ export async function streamChatResponse(
           if (!payload || payload === "[DONE]") continue;
 
           try {
-            const evt = JSON.parse(payload) as {
-              type: string;
+            const evt = JSON.parse(payload) as Record<string, unknown> & {
+              type?: string;
               content?: string;
               citations?: Citation[];
+              AIMessage?: string;
             };
+
+            // AI thoughts can arrive as { AIMessage: "..." } or
+            // { type: "thought" | "thinking" | "ai_message", content: "..." }
+            const thoughtText =
+              typeof evt.AIMessage === "string"
+                ? evt.AIMessage
+                : evt.type === "thought" ||
+                    evt.type === "thinking" ||
+                    evt.type === "ai_message" ||
+                    evt.type === "AIMessage"
+                  ? evt.content
+                  : undefined;
+
+            if (thoughtText) {
+              onThought?.(thoughtText);
+              continue;
+            }
+
             if (evt.type === "token" && evt.content) {
               onToken(evt.content);
             } else if (evt.type === "citations" && evt.citations) {
               collectedCitations.push(...evt.citations);
-            } else if (evt.type === "done") {
-              // handled after loop
             }
           } catch {
             // ignore malformed line
