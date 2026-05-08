@@ -202,7 +202,7 @@ export function ChatInterface() {
               <MessageBubble key={m.id} message={m} streaming={m.id === streamingId} />
             ))}
 
-            <AnimatePresence>{thinking && <ThinkingIndicator />}</AnimatePresence>
+            <AnimatePresence>{thinking && <ThinkingIndicator thoughts={thoughts} />}</AnimatePresence>
           </div>
         </div>
 
