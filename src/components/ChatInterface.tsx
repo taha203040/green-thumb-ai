@@ -115,6 +115,7 @@ export function ChatInterface() {
         setThoughts((prev) => [...prev, thought]);
       },
     );
+  };
 
   const newChat = () => {
     const id = crypto.randomUUID();
