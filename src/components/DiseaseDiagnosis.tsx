@@ -202,7 +202,7 @@ export function DiseaseDiagnosis() {
               </motion.div>
             )}
 
-
+            {result && (
               <motion.div
                 key="result"
                 initial={{ opacity: 0, y: 10 }}
