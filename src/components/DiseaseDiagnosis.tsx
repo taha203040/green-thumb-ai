@@ -2,7 +2,8 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Upload, Image as ImageIcon, ShieldAlert, Leaf, AlertTriangle, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { sampleDiagnosis, DiagnosisResult } from "@/lib/mockData";
+import { sampleCitations, DiagnosisResult } from "@/lib/mockData";
+import { diagnoseImage } from "@/lib/api";
 import { CitationBadge } from "@/components/Citations";
 import { cn } from "@/lib/utils";
 
@@ -12,44 +13,86 @@ const severityMap = {
   severe: { label: "Severe", color: "text-danger", bg: "bg-danger/10 border-danger/30", icon: AlertTriangle },
 };
 
+function buildResult(disease: string, confidencePct: number): DiagnosisResult {
+  const healthy = /healthy/i.test(disease);
+  const severity: DiagnosisResult["severity"] = healthy
+    ? "mild"
+    : confidencePct >= 85
+      ? "severe"
+      : confidencePct >= 60
+        ? "moderate"
+        : "mild";
+  return {
+    disease,
+    scientificName: healthy ? "No pathogen detected" : "Pathogen identification pending",
+    confidence: confidencePct / 100,
+    severity,
+    description: healthy
+      ? "The model found no visible signs of disease. Foliage color, texture, and morphology are within healthy ranges."
+      : "The model identified visual symptoms consistent with this condition. Review the recommended treatments and confirm with field inspection.",
+    treatments: healthy
+      ? [
+          "No treatment required — plant appears healthy",
+          "Maintain current watering and fertilization schedule",
+          "Continue routine monitoring for early symptom detection",
+        ]
+      : [
+          "Isolate affected plants to prevent spread",
+          "Remove and destroy visibly infected tissue",
+          "Apply an appropriate targeted treatment based on the identified pathogen",
+          "Improve airflow and avoid overhead watering",
+        ],
+    citations: sampleCitations.slice(0, 2),
+  };
+}
+
 export function DiseaseDiagnosis() {
   const [image, setImage] = useState<string | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState<string | null>(null);
 
   const onUpload = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
       setImage(reader.result as string);
       setResult(null);
-      runAnalysis();
+      setError(null);
+      runAnalysis(file);
     };
     reader.readAsDataURL(file);
   };
 
-  const runAnalysis = () => {
+  const runAnalysis = (file: File) => {
     setAnalyzing(true);
     setProgress(0);
     let p = 0;
     const t = setInterval(() => {
-      p += Math.random() * 18;
-      if (p >= 100) {
-        p = 100;
-        clearInterval(t);
-        setTimeout(() => {
-          setAnalyzing(false);
-          setResult(sampleDiagnosis);
-        }, 250);
-      }
-      setProgress(Math.min(p, 100));
+      p = Math.min(95, p + Math.random() * 14);
+      setProgress(p);
     }, 180);
+
+    diagnoseImage(file)
+      .then((res) => {
+        const pct = parseFloat(String(res.diagnosis.confidence).replace("%", "")) || 0;
+        setResult(buildResult(res.diagnosis.disease, pct));
+      })
+      .catch((e: Error) => {
+        setError(e.message || "Diagnosis failed");
+      })
+      .finally(() => {
+        clearInterval(t);
+        setProgress(100);
+        setTimeout(() => setAnalyzing(false), 200);
+      });
   };
 
   const reset = () => {
     setImage(null);
     setResult(null);
     setAnalyzing(false);
+    setError(null);
   };
 
   return (
@@ -143,6 +186,19 @@ export function DiseaseDiagnosis() {
                 <div className="h-3 w-full rounded shimmer" />
                 <div className="h-3 w-2/3 rounded shimmer" />
                 <div className="h-24 w-full rounded shimmer" />
+              </motion.div>
+            )}
+
+            {error && !analyzing && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="surface border border-danger/40 bg-danger/5 rounded-2xl p-6 text-sm text-danger"
+              >
+                <div className="font-medium mb-1">Diagnosis failed</div>
+                <div className="text-muted-foreground">{error}</div>
               </motion.div>
             )}
 

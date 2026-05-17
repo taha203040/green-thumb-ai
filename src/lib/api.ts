@@ -12,6 +12,28 @@ export type StreamCallbacks = {
   signal?: AbortSignal;
 };
 
+export type DiagnoseApiResponse = {
+  diagnosis: {
+    disease: string;
+    confidence: string;
+  };
+};
+
+export async function diagnoseImage(
+  file: File,
+  signal?: AbortSignal,
+): Promise<DiagnoseApiResponse> {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch(`${API_BASE_URL}/diagnose`, {
+    method: "POST",
+    body: form,
+    signal,
+  });
+  if (!res.ok) throw new Error(`Diagnose failed: ${res.status}`);
+  return (await res.json()) as DiagnoseApiResponse;
+}
+
 export async function streamChatResponse(
   question: string,
   onToken: (token: string) => void,
