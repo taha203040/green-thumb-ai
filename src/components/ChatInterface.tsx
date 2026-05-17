@@ -24,7 +24,7 @@ export function ChatInterface() {
       messages: [],
     },
   ]);
-  const [activeId, setActiveId] = useState(defaultThreadId);
+  const [activeId, setActiveId] = useState<string>(defaultThreadId);
   const [input, setInput] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
