@@ -50,51 +50,7 @@ export const sampleCitations: Citation[] = [
   },
 ];
 
-export const initialThreads: ChatThread[] = [
-  {
-    id: "t1",
-    title: "Tomato leaf spotting",
-    preview: "Identified Cercospora leaf spot with 94% confidence...",
-    updatedAt: Date.now() - 1000 * 60 * 30,
-    messages: [
-      {
-        id: "m1",
-        role: "user",
-        content: "I'm seeing brown spots with yellow halos on my tomato leaves. What's going on?",
-        timestamp: Date.now() - 1000 * 60 * 35,
-      },
-      {
-        id: "m2",
-        role: "assistant",
-        content:
-          "Based on your description, this looks like **Cercospora Leaf Spot** — a common fungal infection on tomatoes in warm, humid weather.\n\n**Recommended actions:**\n\n- Remove and destroy affected leaves\n- Apply a copper-based fungicide every 7 days\n- Improve air circulation between plants\n- Avoid overhead watering\n\nWould you like me to walk through a treatment schedule?",
-        citations: [sampleCitations[0], sampleCitations[1]],
-        timestamp: Date.now() - 1000 * 60 * 30,
-      },
-    ],
-  },
-  {
-    id: "t2",
-    title: "Optimal corn fertilization window",
-    preview: "Best time is V4–V8 growth stage...",
-    updatedAt: Date.now() - 1000 * 60 * 60 * 4,
-    messages: [],
-  },
-  {
-    id: "t3",
-    title: "Soil moisture management — North Acre",
-    preview: "Suggested drip irrigation schedule...",
-    updatedAt: Date.now() - 1000 * 60 * 60 * 26,
-    messages: [],
-  },
-  {
-    id: "t4",
-    title: "Cover crops for winter",
-    preview: "Crimson clover and winter rye recommended...",
-    updatedAt: Date.now() - 1000 * 60 * 60 * 72,
-    messages: [],
-  },
-];
+export const initialThreads: ChatThread[] = [];
 
 export const cropHealthData = [
   { day: "Mon", healthy: 1180, at_risk: 52, diseased: 28 },

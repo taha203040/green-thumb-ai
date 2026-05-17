@@ -7,7 +7,6 @@ import {
   ChatMessage,
   ChatThread,
   Citation,
-  initialThreads,
 } from "@/lib/mockData";
 import { streamChatResponse } from "@/lib/api";
 import { MessageBubble } from "@/components/MessageBubble";
@@ -15,8 +14,17 @@ import { ThinkingIndicator } from "@/components/ThinkingIndicator";
 import { CitationsPanel } from "@/components/Citations";
 
 export function ChatInterface() {
-  const [threads, setThreads] = useState<ChatThread[]>(initialThreads);
-  const [activeId, setActiveId] = useState(initialThreads[0].id);
+  const defaultThreadId = crypto.randomUUID();
+  const [threads, setThreads] = useState<ChatThread[]>([
+    {
+      id: defaultThreadId,
+      title: "New conversation",
+      preview: "",
+      updatedAt: Date.now(),
+      messages: [],
+    },
+  ]);
+  const [activeId, setActiveId] = useState<string>(defaultThreadId);
   const [input, setInput] = useState("");
   const [pendingImage, setPendingImage] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
