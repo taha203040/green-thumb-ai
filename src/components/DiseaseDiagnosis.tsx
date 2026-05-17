@@ -189,7 +189,20 @@ export function DiseaseDiagnosis() {
               </motion.div>
             )}
 
-            {result && (
+            {error && !analyzing && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="surface border border-danger/40 bg-danger/5 rounded-2xl p-6 text-sm text-danger"
+              >
+                <div className="font-medium mb-1">Diagnosis failed</div>
+                <div className="text-muted-foreground">{error}</div>
+              </motion.div>
+            )}
+
+
               <motion.div
                 key="result"
                 initial={{ opacity: 0, y: 10 }}
