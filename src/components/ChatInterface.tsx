@@ -7,7 +7,6 @@ import {
   ChatMessage,
   ChatThread,
   Citation,
-  initialThreads,
 } from "@/lib/mockData";
 import { streamChatResponse } from "@/lib/api";
 import { MessageBubble } from "@/components/MessageBubble";
