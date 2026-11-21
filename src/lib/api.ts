@@ -43,7 +43,7 @@ export async function streamChatResponse(
   signal?: AbortSignal,
 ) {
   try {
-    const res = await fetch(`${API_BASE_URL}/chat/stream/simple`, {
+    const res = await fetch(`${API_BASE_URL}/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),

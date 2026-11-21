@@ -151,51 +151,89 @@ export function LandingPage() {
         <div className="absolute top-[35%] -right-[15%] w-[55vw] h-[55vw] rounded-full bg-cyan-600/10 blur-[140px]" />
         <div className="absolute bottom-[5%] left-[20%] w-[50vw] h-[50vw] rounded-full bg-lime-500/5 blur-[120px]" />
       </div>
-
       {/* ========================================================= */}
-      {/* 1. NAVBAR (Shrinks on scroll)                             */}
+      {/* 1. NAVBAR (Responsive, Shrinks on scroll, Mobile drawer)  */}
       {/* ========================================================= */}
-      <header className="fixed top-0 inset-x-0 z-40 flex justify-center px-4 transition-all duration-300 pt-3">
+      <header className="fixed top-0 inset-x-0 z-50 flex justify-center px-3 sm:px-6 transition-all duration-300 pt-3">
         <motion.nav
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0.4 }}
           className={`flex items-center justify-between transition-all duration-300 w-full max-w-6xl rounded-full border border-emerald-500/20 backdrop-blur-xl ${
             isScrolled
-              ? "py-2.5 px-6 bg-[#0a110d]/85 shadow-[0_8px_32px_rgba(0,0,0,0.6)] border-emerald-500/30 scale-[0.98]"
-              : "py-4 px-8 bg-[#0a110d]/50"
+              ? "py-2.5 px-4 sm:px-6 bg-[#0a110d]/90 shadow-[0_8px_32px_rgba(0,0,0,0.6)] border-emerald-500/35 scale-[0.99]"
+              : "py-3.5 px-5 sm:px-8 bg-[#0a110d]/60"
           }`}
         >
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-black shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-transform duration-300 group-hover:scale-105">
-              <Sprout className="w-5 h-5 transition-transform group-hover:rotate-6" />
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="relative flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-black shadow-[0_0_20px_rgba(52,211,153,0.4)] transition-transform duration-300 group-hover:scale-105">
+              <Sprout className="w-4 h-4 sm:w-5 sm:h-5 transition-transform group-hover:rotate-6" />
             </div>
-            <span className="font-semibold text-lg tracking-tight bg-gradient-to-r from-emerald-300 via-white to-cyan-200 bg-clip-text text-transparent">
-              AgriSense<span className="text-emerald-400 font-mono text-sm ml-1">.ai</span>
+            <span className="font-semibold text-base sm:text-lg tracking-tight bg-gradient-to-r from-emerald-300 via-white to-cyan-200 bg-clip-text text-transparent whitespace-nowrap">
+              AgriSense
+              <span className="text-emerald-400 font-mono text-xs sm:text-sm ml-1">.ai</span>
             </span>
           </Link>
 
-          {/* Nav Links */}
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
-            <a href="#features" className="hover:text-emerald-400 transition-colors">Features</a>
-            <a href="#how-it-works" className="hover:text-emerald-400 transition-colors">How It Works</a>
-            <Link to="/diagnose" className="hover:text-emerald-400 transition-colors">Instant Diagnosis</Link>
-            <Link to="/chat" className="hover:text-emerald-400 transition-colors">RAG Chatbot</Link>
+          {/* Desktop Nav Links (Responsive spacing & shrink protection) */}
+          <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-zinc-300 shrink-0">
+            <a
+              href="#features"
+              className="hover:text-emerald-400 transition-colors whitespace-nowrap"
+            >
+              Features
+            </a>
+            <a
+              href="#how-it-works"
+              className="hover:text-emerald-400 transition-colors whitespace-nowrap"
+            >
+              How It Works
+            </a>
+            <Link
+              to="/diagnose"
+              className="hover:text-emerald-400 transition-colors whitespace-nowrap"
+            >
+              Instant Diagnosis
+            </Link>
+            <Link to="/chat" className="hover:text-emerald-400 transition-colors whitespace-nowrap">
+              RAG Chatbot
+            </Link>
           </div>
 
-          {/* Launch App Shimmer Button */}
-          <Link
-            to="/chat"
-            className="relative group overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-black"
-          >
-            <span className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-cyan-400 to-emerald-500 animate-[spin_4s_linear_infinite]" />
-            <span className="relative inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#0b140f] text-xs font-semibold text-emerald-300 transition-all duration-300 group-hover:bg-opacity-80 group-hover:text-white">
-              <Sparkles className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform" />
-              Launch App
-              <ArrowRight className="w-3.5 h-3.5 ml-0.5 group-hover:translate-x-0.5 transition-transform" />
-            </span>
-          </Link>
+          {/* Medium screen compact links */}
+          <div className="hidden md:flex lg:hidden items-center gap-4 text-xs font-medium text-zinc-300 shrink-0">
+            <a
+              href="#features"
+              className="hover:text-emerald-400 transition-colors whitespace-nowrap"
+            >
+              Features
+            </a>
+            <Link
+              to="/diagnose"
+              className="hover:text-emerald-400 transition-colors whitespace-nowrap"
+            >
+              Diagnosis
+            </Link>
+            <Link to="/chat" className="hover:text-emerald-400 transition-colors whitespace-nowrap">
+              Chatbot
+            </Link>
+          </div>
+
+          {/* Right Action: Launch App Shimmer Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              to="/chat"
+              className="relative group overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-black"
+            >
+              <span className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-cyan-400 to-emerald-500 animate-[spin_4s_linear_infinite]" />
+              <span className="relative inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-[#0b140f] text-xs font-semibold text-emerald-300 transition-all duration-300 group-hover:bg-opacity-80 group-hover:text-white whitespace-nowrap">
+                <Sparkles className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform shrink-0" />
+                <span>Launch App</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform shrink-0" />
+              </span>
+            </Link>
+          </div>
         </motion.nav>
       </header>
 
@@ -235,8 +273,8 @@ export function LandingPage() {
           transition={{ duration: 0.7, delay: 0.25 }}
           className="mt-6 text-base sm:text-lg md:text-xl text-zinc-300/80 max-w-2xl font-normal leading-relaxed"
         >
-          An AI chatbot that reads your crops — detects hex colors, spots early pathogen stress,
-          and returns authoritative agronomic guidance in real time.
+          An AI chatbot that reads your crops — detects hex colors, spots early pathogen stress, and
+          returns authoritative agronomic guidance in real time.
         </motion.p>
 
         {/* Central Interactive Leaf Card */}
@@ -303,10 +341,34 @@ export function LandingPage() {
                   fill="none"
                 />
                 {/* Secondary Veins */}
-                <path d="M250,225 Q320,160 380,140" stroke="#34d399" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
-                <path d="M250,225 Q320,290 380,310" stroke="#34d399" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
-                <path d="M380,225 Q460,150 520,135" stroke="#34d399" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
-                <path d="M380,225 Q460,300 520,315" stroke="#34d399" strokeWidth="1.5" strokeOpacity="0.4" fill="none" />
+                <path
+                  d="M250,225 Q320,160 380,140"
+                  stroke="#34d399"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.4"
+                  fill="none"
+                />
+                <path
+                  d="M250,225 Q320,290 380,310"
+                  stroke="#34d399"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.4"
+                  fill="none"
+                />
+                <path
+                  d="M380,225 Q460,150 520,135"
+                  stroke="#34d399"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.4"
+                  fill="none"
+                />
+                <path
+                  d="M380,225 Q460,300 520,315"
+                  stroke="#34d399"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.4"
+                  fill="none"
+                />
 
                 {/* Pathogen Spot (Diseased spot targeted) */}
                 <circle cx="480" cy="180" r="38" fill="url(#rustSpot)" />
@@ -316,9 +378,7 @@ export function LandingPage() {
               {/* Glowing Bounding Box on Hover */}
               <div
                 className={`absolute transition-all duration-500 pointer-events-none ${
-                  isHoveringLeaf
-                    ? "opacity-100 scale-100"
-                    : "opacity-40 scale-95"
+                  isHoveringLeaf ? "opacity-100 scale-100" : "opacity-40 scale-95"
                 }`}
                 style={{ top: "30%", left: "55%", width: "130px", height: "100px" }}
               >
@@ -428,7 +488,8 @@ export function LandingPage() {
             Precision Intelligence for Every Acre
           </h2>
           <p className="text-zinc-300 mt-4 text-sm sm:text-base">
-            Seamlessly integrating computer vision color detection with retrieved agronomic corpus data.
+            Seamlessly integrating computer vision color detection with retrieved agronomic corpus
+            data.
           </p>
         </div>
 
@@ -471,7 +532,8 @@ export function LandingPage() {
               </div>
               <h3 className="text-lg font-semibold text-white">Live Color Extraction</h3>
               <p className="text-xs text-zinc-300 mt-2 leading-relaxed">
-                Breaks leaf discolouration into exact hex codes, isolating necrosis from nutrient deficiency.
+                Breaks leaf discolouration into exact hex codes, isolating necrosis from nutrient
+                deficiency.
               </p>
             </div>
 
@@ -492,7 +554,9 @@ export function LandingPage() {
                       className="w-5 h-5 rounded-full shadow-inner animate-pulse"
                       style={{ backgroundColor: swatch.hex, animationDelay: `${idx * 200}ms` }}
                     />
-                    <span className="font-mono text-[9px] text-zinc-300 font-bold">{swatch.hex}</span>
+                    <span className="font-mono text-[9px] text-zinc-300 font-bold">
+                      {swatch.hex}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -550,7 +614,8 @@ export function LandingPage() {
                 <div>
                   <h3 className="text-lg font-semibold text-white">RAG-Powered Agronomic Corpus</h3>
                   <p className="text-xs text-zinc-300">
-                    Live vector embeddings retrieved from agricultural research institutions & patent filings.
+                    Live vector embeddings retrieved from agricultural research institutions &
+                    patent filings.
                   </p>
                 </div>
               </div>
@@ -631,9 +696,7 @@ export function LandingPage() {
                   <h3 className="text-xl font-bold text-white group-hover:text-emerald-300 transition-colors">
                     {item.title}
                   </h3>
-                  <p className="text-sm text-zinc-300 mt-3 leading-relaxed">
-                    {item.desc}
-                  </p>
+                  <p className="text-sm text-zinc-300 mt-3 leading-relaxed">{item.desc}</p>
                 </div>
 
                 <div className="mt-8 pt-4 border-t border-emerald-500/10 flex items-center gap-1.5 text-xs font-mono text-emerald-400/70">
@@ -664,7 +727,8 @@ export function LandingPage() {
             Ready to Protect Your Harvest?
           </h2>
           <p className="text-zinc-300 mt-4 text-base sm:text-lg max-w-xl mx-auto">
-            Try instant leaf diagnosis or converse with the RAG knowledge agent. No setup or hardware required.
+            Try instant leaf diagnosis or converse with the RAG knowledge agent. No setup or
+            hardware required.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -699,10 +763,18 @@ export function LandingPage() {
           </div>
 
           <div className="flex items-center gap-6">
-            <Link to="/" className="hover:text-emerald-400 transition-colors">Overview</Link>
-            <Link to="/diagnose" className="hover:text-emerald-400 transition-colors">Diagnose</Link>
-            <Link to="/chat" className="hover:text-emerald-400 transition-colors">RAG Assistant</Link>
-            <a href="#features" className="hover:text-emerald-400 transition-colors">Technology</a>
+            <Link to="/" className="hover:text-emerald-400 transition-colors">
+              Overview
+            </Link>
+            <Link to="/diagnose" className="hover:text-emerald-400 transition-colors">
+              Diagnose
+            </Link>
+            <Link to="/chat" className="hover:text-emerald-400 transition-colors">
+              RAG Assistant
+            </Link>
+            <a href="#features" className="hover:text-emerald-400 transition-colors">
+              Technology
+            </a>
           </div>
 
           <div className="font-mono text-[11px] text-zinc-400">
