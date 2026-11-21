@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppLayout } from "@/components/AppLayout";
 import { Dashboard } from "@/components/Dashboard";
+import { LandingPage } from "@/components/LandingPage";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <AppLayout title="Field Overview" subtitle="Monitor crop health, alerts, and resource usage">
+      <LandingPage />
       <Dashboard />
     </AppLayout>
   );
