@@ -223,6 +223,12 @@ export function LandingPage() {
           {/* Right Action: Launch App Shimmer Button */}
           <div className="flex items-center gap-2 shrink-0">
             <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 sm:px-5 py-1.5 sm:py-2 text-xs font-semibold text-emerald-300 hover:text-white border border-emerald-500/30 hover:border-emerald-400/60 bg-emerald-500/5 transition-colors whitespace-nowrap"
+            >
+              Sign in
+            </Link>
+            <Link
               to="/chat"
               className="relative group overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-2 focus:ring-offset-black"
             >
