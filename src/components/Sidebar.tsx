@@ -1,11 +1,18 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, MessageSquare, Stethoscope, Sprout, Settings } from "lucide-react";
+import { LayoutDashboard, MessageSquare, Stethoscope, Sprout, Settings, UploadCloud } from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const nav = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/chat", label: "RAG Chat", icon: MessageSquare },
-  { to: "/diagnose", label: "Diagnosis", icon: Stethoscope },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, disabled: false },
+  { to: "/chat", label: "RAG Chat", icon: MessageSquare, disabled: false },
+  { to: "/diagnose", label: "Diagnosis", icon: Stethoscope, disabled: false },
+  { to: "/upload", label: "Upload", icon: UploadCloud, disabled: false },
 ];
 
 export function Sidebar() {
@@ -24,35 +31,44 @@ export function Sidebar() {
       </Link>
 
       <nav className="flex flex-col gap-1">
-        {nav.map(({ to, label, icon: Icon }) => {
-          const active = pathname === to;
-          return (
-            <Link
-              key={to}
-              to={to}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                active
-                  ? "bg-sidebar-accent text-foreground glow-ring"
-                  : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
-              )}
-            >
-              <Icon className="size-4" />
-              {label}
-              {active && <span className="ml-auto size-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--primary)]" />}
-            </Link>
-          );
-        })}
+        <TooltipProvider>
+          {nav.map(({ to, label, icon: Icon, disabled }) => {
+            const active = pathname === to;
+            const item = (
+              <Link
+                key={to}
+                to={to}
+                aria-disabled={disabled}
+                tabIndex={disabled ? -1 : 0}
+                className={cn(
+                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                  disabled
+                    ? "text-muted-foreground opacity-50 pointer-events-none"
+                    : active
+                      ? "bg-sidebar-accent text-foreground glow-ring"
+                      : "text-muted-foreground hover:bg-sidebar-accent/60 hover:text-foreground",
+                )}
+                onClick={(e) => {
+                  if (disabled) e.preventDefault();
+                }}
+              >
+                <Icon className="size-4" />
+                {label}
+              </Link>
+            );
+            return disabled ? (
+              <Tooltip key={to}>
+                <TooltipTrigger asChild>{item}</TooltipTrigger>
+                <TooltipContent>Coming soon</TooltipContent>
+              </Tooltip>
+            ) : (
+              <div key={to}>{item}</div>
+            );
+          })}
+        </TooltipProvider>
       </nav>
 
       <div className="mt-auto flex flex-col gap-3">
-        <div className="rounded-xl border border-border/60 surface p-4">
-          <div className="text-[11px] uppercase tracking-wider text-muted-foreground mb-1">Soil Moisture</div>
-          <div className="text-2xl font-semibold tabular-nums text-primary glow-text">62.1%</div>
-          <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-            <div className="h-full w-[62%] rounded-full bg-gradient-to-r from-primary to-secondary" />
-          </div>
-        </div>
         <button className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-muted-foreground hover:text-foreground hover:bg-sidebar-accent/60 transition-colors">
           <Settings className="size-4" />
           Settings

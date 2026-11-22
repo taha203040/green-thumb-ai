@@ -74,7 +74,7 @@
   --secondary-foreground: oklch(0.98 0.01 130);
 
   --muted: oklch(0.28 0.018 160);
-  --muted-foreground: oklch(0.7 0.02 150);
+  --muted-foreground: oklch(0.74 0.02 150);
   --accent: oklch(0.32 0.04 150);
   --accent-foreground: oklch(0.96 0.01 130);
 
@@ -124,7 +124,7 @@
   --secondary: oklch(0.94 0.02 130);
   --secondary-foreground: oklch(0.25 0.04 150);
   --muted: oklch(0.95 0.01 130);
-  --muted-foreground: oklch(0.45 0.02 150);
+  --muted-foreground: oklch(0.42 0.02 150);
   --accent: oklch(0.93 0.04 140);
   --accent-foreground: oklch(0.25 0.04 150);
   --border: oklch(0.9 0.01 140);
@@ -189,7 +189,24 @@
   .prose-chat h1, .prose-chat h2, .prose-chat h3 {
     font-weight: 600; margin: 0.8em 0 0.4em; color: var(--foreground);
   }
+  .prose-chat h4, .prose-chat h5, .prose-chat h6 {
+    font-weight: 600; margin: 0.7em 0 0.35em; color: var(--foreground);
+  }
   .prose-chat a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-chat table { border-collapse: collapse; margin: 0.75em 0; width: 100%; font-size: 0.9rem; }
+  .prose-chat th, .prose-chat td {
+    border: 1px solid var(--border); padding: 0.4em 0.6em; text-align: left;
+  }
+  .prose-chat th { background: var(--muted); font-weight: 600; }
+  .prose-chat blockquote {
+    border-left: 3px solid var(--primary); padding-left: 0.9em; margin: 0.6em 0;
+    color: var(--muted-foreground);
+  }
+  .prose-chat hr { border: 0; border-top: 1px solid var(--border); margin: 1em 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dot, .shimmer { animation: none; }
 }
 
 @keyframes pulse-dot {

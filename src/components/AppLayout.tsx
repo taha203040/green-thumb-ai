@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Sidebar } from "./Sidebar";
-import { Moon, Sun, Bell } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export function AppLayout({
@@ -31,10 +31,6 @@ export function AppLayout({
           </div>
           <div className="ml-auto flex items-center gap-2">
             {actions}
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="size-4" />
-              <span className="absolute top-2 right-2 size-1.5 rounded-full bg-primary shadow-[0_0_6px_var(--primary)]" />
-            </Button>
             <Button
               variant="ghost"
               size="icon"

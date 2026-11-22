@@ -14,7 +14,7 @@ export const Route = createFileRoute("/chat")({
 
 function ChatPage() {
   return (
-    <AppLayout title="RAG Chat" subtitle="Ask the assistant — answers cite real agronomy sources">
+    <AppLayout title="RAG Chat" subtitle="Ask the assistant about your crops">
       <ChatInterface />
     </AppLayout>
   );

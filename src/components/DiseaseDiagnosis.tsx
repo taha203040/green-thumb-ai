@@ -4,8 +4,19 @@ import { Upload, Image as ImageIcon, ShieldAlert, Leaf, AlertTriangle, RotateCcw
 import { Button } from "@/components/ui/button";
 import { sampleCitations, DiagnosisResult } from "@/lib/mockData";
 import { diagnoseImage } from "@/lib/api";
-import { CitationBadge } from "@/components/Citations";
 import { cn } from "@/lib/utils";
+
+function CitationBadge({ citation, index }: { citation: DiagnosisResult["citations"][number]; index: number }) {
+  return (
+    <a
+      href={citation.url ?? "#"}
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-primary/10 text-primary border border-primary/20 hover:bg-primary/20 transition-colors"
+    >
+      <span className="font-mono">[{index + 1}]</span>
+      <span className="truncate max-w-[160px]">{citation.title}</span>
+    </a>
+  );
+}
 
 const severityMap = {
   mild: { label: "Mild", color: "text-success", bg: "bg-success/10 border-success/30", icon: Leaf },
