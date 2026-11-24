@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 
 const nav = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, disabled: false },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, disabled: false },
   { to: "/chat", label: "RAG Chat", icon: MessageSquare, disabled: false },
   { to: "/diagnose", label: "Diagnosis", icon: Stethoscope, disabled: false },
   { to: "/upload", label: "Upload", icon: UploadCloud, disabled: false },

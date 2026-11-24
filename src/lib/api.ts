@@ -41,12 +41,13 @@ export async function streamChatResponse(
   onThought?: (thought: string) => void,
   onError?: (err: Error) => void,
   signal?: AbortSignal,
+  threadId?: string,
 ) {
   try {
     const res = await fetch(`${API_BASE_URL}/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, thread_id: threadId }),
       signal,
     });
 

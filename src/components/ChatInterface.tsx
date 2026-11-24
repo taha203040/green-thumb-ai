@@ -14,14 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { streamChatResponse } from "@/lib/api";
-import {
-  clampTitle,
-  loadConversations,
-  newConversation,
-  saveConversations,
-  type ChatMessage,
-  type Conversation,
-} from "@/lib/conversations";
+import { clampTitle, type ChatMessage, type Conversation } from "@/lib/conversations";
 import { MessageBubble } from "@/components/MessageBubble";
 import { ThinkingIndicator } from "@/components/ThinkingIndicator";
 
@@ -37,11 +30,12 @@ const STARTER_GROUPS: Starter[] = [
 ];
 
 export function ChatInterface() {
-  const [conversations, setConversations] = useState<Conversation[]>(() => loadConversations());
-  const [activeId, setActiveId] = useState<string>(() => {
-    const loaded = loadConversations();
-    return loaded[0]?.id ?? newConversation().id;
-  });
+  // Conversations only exist here once a first message has been sent — the
+  // thread id (conversation.id) is generated lazily, never on "New chat".
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [pendingMessages, setPendingMessages] = useState<ChatMessage[]>([]);
+
   const [input, setInput] = useState("");
   const [thinking, setThinking] = useState(false);
   const [thoughts, setThoughts] = useState<string[]>([]);
@@ -55,33 +49,30 @@ export function ChatInterface() {
   const scrollRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+  // Guard against concurrent first-message initialization.
+  const firstSendInFlight = useRef(false);
 
-  // Ensure an active conversation always exists (handles empty/first load).
-  useEffect(() => {
-    if (!conversations.some((c) => c.id === activeId)) {
-      const first = conversations[0] ?? newConversation();
-      setConversations((prev) => (prev.length ? prev : [first]));
-      setActiveId(first.id);
-    }
-  }, [activeId, conversations]);
-
-  const active = useMemo(
-    () => conversations.find((c) => c.id === activeId) ?? newConversation(),
+  const activeConversation = useMemo(
+    () => conversations.find((c) => c.id === activeId) ?? null,
     [conversations, activeId],
   );
 
-  // Persist on change.
-  useEffect(() => {
-    saveConversations(conversations);
-  }, [conversations]);
+  // Messages currently shown: pending (unsent) chat, or the active conversation.
+  const activeMessages = useMemo(
+    () => (activeConversation ? activeConversation.messages : pendingMessages),
+    [activeConversation, pendingMessages],
+  );
+
+  const isPending = activeId === null;
 
   // Auto-scroll on new content.
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [active.messages.length, thinking, streamingId]);
+  }, [activeMessages.length, thinking, streamingId]);
 
   const updateActive = useCallback(
     (updater: (c: Conversation) => Conversation) => {
+      if (activeId === null) return;
       setConversations((prev) => prev.map((c) => (c.id === activeId ? updater(c) : c)));
     },
     [activeId],
@@ -100,28 +91,12 @@ export function ChatInterface() {
   }, [clearStreaming]);
 
   const runQuery = useCallback(
-    (text: string, appendUser: boolean) => {
+    (text: string, threadId: string, targetId: string) => {
       setInput("");
       setErrorMessage(null);
       setThoughts([]);
       setThinking(true);
       if (textareaRef.current) textareaRef.current.style.height = "auto";
-
-      if (appendUser) {
-        const userMsg: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: "user",
-          content: text,
-          timestamp: Date.now(),
-        };
-        updateActive((t) => ({
-          ...t,
-          title:
-            t.messages.length === 0 ? clampTitle(text) || "New conversation" : t.title,
-          messages: [...t.messages, userMsg],
-          updatedAt: Date.now(),
-        }));
-      }
 
       const assistantId = crypto.randomUUID();
       const controller = new AbortController();
@@ -133,13 +108,19 @@ export function ChatInterface() {
         assistantCreated = true;
         setStreamingId(assistantId);
         setThinking(false);
-        updateActive((t) => ({
-          ...t,
-          messages: [
-            ...t.messages.filter((m) => !(m.role === "assistant" && m.error)),
-            { id: assistantId, role: "assistant", content: "", timestamp: Date.now() },
-          ],
-        }));
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.id !== targetId
+              ? c
+              : {
+                  ...c,
+                  messages: [
+                    ...c.messages.filter((m) => !(m.role === "assistant" && m.error)),
+                    { id: assistantId, role: "assistant", content: "", timestamp: Date.now() },
+                  ],
+                },
+          ),
+        );
       };
 
       streamChatResponse(
@@ -148,7 +129,7 @@ export function ChatInterface() {
           ensureAssistant();
           setConversations((prev) =>
             prev.map((c) =>
-              c.id !== activeId
+              c.id !== targetId
                 ? c
                 : {
                     ...c,
@@ -176,7 +157,7 @@ export function ChatInterface() {
           setErrorMessage(err.message || "Something went wrong. Please try again.");
           setConversations((prev) =>
             prev.map((c) =>
-              c.id !== activeId
+              c.id !== targetId
                 ? c
                 : {
                     ...c,
@@ -190,9 +171,10 @@ export function ChatInterface() {
           );
         },
         controller.signal,
+        threadId,
       );
     },
-    [activeId, updateActive, clearStreaming],
+    [],
   );
 
   const handleSend = useCallback(
@@ -201,24 +183,80 @@ export function ChatInterface() {
       const text = raw.trim();
       if (!text || streamingId) return;
       if (text.length > MAX_INPUT_LENGTH) return;
-      runQuery(text, true);
+      if (firstSendInFlight.current) return;
+
+      const userMsg: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "user",
+        content: text,
+        timestamp: Date.now(),
+      };
+
+      if (isPending) {
+        // Lazy thread creation: the UUID is generated exactly once, here, on
+        // the first message — not when "New chat" is clicked.
+        firstSendInFlight.current = true;
+        const threadId = crypto.randomUUID();
+        const conversation: Conversation = {
+          id: threadId,
+          title: clampTitle(text) || "New conversation",
+          updatedAt: Date.now(),
+          messages: [userMsg],
+        };
+        setConversations((prev) => [conversation, ...prev]);
+        setActiveId(threadId);
+        setPendingMessages([]);
+        firstSendInFlight.current = false;
+        runQuery(text, threadId, threadId);
+        return;
+      }
+
+      // Existing conversation: reuse its id as the thread_id.
+      if (activeId === null) return;
+      updateActive((t) => ({
+        ...t,
+        messages: [...t.messages, userMsg],
+        updatedAt: Date.now(),
+      }));
+      runQuery(text, activeId, activeId);
     },
-    [input, streamingId, runQuery],
+    [input, streamingId, isPending, activeId, updateActive, runQuery],
   );
 
   const retry = useCallback(() => {
     setErrorMessage(null);
-    const lastUser = [...active.messages].reverse().find((m) => m.role === "user");
-    if (!lastUser) return;
-    runQuery(lastUser.content, false);
-  }, [active.messages, runQuery]);
+    // For a pending chat, the failed first message lives in pendingMessages;
+    // recover its text and re-run with the same (already-generated) thread id
+    // via the active conversation. For an existing conversation, reuse its id.
+    if (activeConversation) {
+      const lastUser = [...activeConversation.messages].reverse().find((m) => m.role === "user");
+      runQuery(lastUser?.content ?? "", activeConversation.id, activeConversation.id);
+      return;
+    }
+    const lastUser = [...pendingMessages].reverse().find((m) => m.role === "user");
+    if (lastUser) {
+      handleSend(lastUser.content);
+    }
+  }, [activeConversation, pendingMessages, runQuery, handleSend]);
 
   const newChat = useCallback(() => {
-    const c = newConversation();
-    setConversations((prev) => [c, ...prev]);
-    setActiveId(c.id);
+    // Enter a pending conversation: clear UI, no UUID, no API call, no sidebar
+    // entry. If already pending, do nothing.
+    if (activeId === null && pendingMessages.length === 0) {
+      setDrawerOpen(false);
+      return;
+    }
+    setActiveId(null);
+    setPendingMessages([]);
+    setInput("");
+    setErrorMessage(null);
+    setThoughts([]);
+    setStreamingId(null);
+    // Abort any in-flight stream when starting fresh.
+    abortRef.current?.abort();
+    abortRef.current = null;
     setDrawerOpen(false);
-  }, []);
+  }, [activeId, pendingMessages.length]);
 
   const deleteConversation = useCallback(
     (id: string) => {
@@ -229,9 +267,9 @@ export function ChatInterface() {
           setConversations(remaining);
           setActiveId(remaining[0].id);
         } else {
-          const fresh = newConversation();
-          setConversations([fresh]);
-          setActiveId(fresh.id);
+          setConversations([]);
+          setActiveId(null);
+          setPendingMessages([]);
         }
       } else {
         setConversations(remaining);
@@ -248,7 +286,9 @@ export function ChatInterface() {
   const commitRename = () => {
     if (renamingId) {
       const value = clampTitle(renameValue) || "New conversation";
-      setConversations((prev) => prev.map((c) => (c.id === renamingId ? { ...c, title: value } : c)));
+      setConversations((prev) =>
+        prev.map((c) => (c.id === renamingId ? { ...c, title: value } : c)),
+      );
     }
     setRenamingId(null);
   };
@@ -322,7 +362,9 @@ export function ChatInterface() {
                 <div className="font-medium truncate">{t.title}</div>
               )}
               <div className="text-[11px] text-muted-foreground truncate mt-0.5">
-                {t.messages.length ? `${t.messages.length} message${t.messages.length > 1 ? "s" : ""}` : "No messages yet"}
+                {t.messages.length
+                  ? `${t.messages.length} message${t.messages.length > 1 ? "s" : ""}`
+                  : "No messages yet"}
               </div>
             </button>
             <div className="flex items-center pr-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -413,7 +455,7 @@ export function ChatInterface() {
 
         <div ref={scrollRef} className="flex-1 overflow-y-auto pb-8">
           <div className="max-w-[820px] mx-auto p-6 space-y-6">
-            {active.messages.length === 0 && (
+            {activeMessages.length === 0 && (
               <div className="pt-10 text-center">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium border border-primary/20 mb-4">
                   <Sparkles className="size-3" /> AgriSense assistant
@@ -442,7 +484,7 @@ export function ChatInterface() {
               </div>
             )}
 
-            {active.messages.map((m) => (
+            {activeMessages.map((m) => (
               <MessageBubble key={m.id} message={m} streaming={m.id === streamingId} />
             ))}
 
